@@ -1,97 +1,138 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Run-Walk Interval Timer
 
-# Getting Started
+A React Native Android app for run-walk interval training. Build structured workout plans from timed interval steps, execute them hands-free with haptic (vibration) feedback at every transition, and track progress week over week.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Screenshots
 
-## Step 1: Start Metro
+<p align="center">
+  <img src="docs/screenshots/plan-list.png" width="30%" alt="Plan List" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/plan-editor.png" width="30%" alt="Plan Editor" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/session.png" width="30%" alt="Active Session" />
+</p>
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Features
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+- **Custom workout plans** — name your plan, add interval steps (label, duration, repetitions), set how many times the whole cycle repeats
+- **Couch to 5K preset** — built-in C25K Week 1 plan ready to copy and run
+- **Hands-free sessions** — strong vibration at every Run→Walk transition so you never need to look at the screen
+- **Countdown alert** — brief double-tap vibration a few seconds before each interval ends so you can mentally prepare
+- **Pause / Resume** — timer picks up exactly where you left off
+- **Session summary** — total elapsed time shown after every workout
+- **Settings** — toggle vibration on/off, enable/disable countdown alert, adjust countdown threshold (1–10 s)
+- **Offline-first** — all data stored locally, no account or internet required
 
-```sh
-# Using npm
-npm start
+## Installation
 
-# OR using Yarn
-yarn start
+### Download APK
+
+Grab the latest release APK from the [Releases](../../releases) page, transfer it to your Android device, and install it directly (enable "Install from unknown sources" in your device settings if prompted).
+
+### Build from source
+
+Requirements: Node 22+, JDK 17+, Android SDK
+
+```bash
+git clone <repo-url>
+cd run
+npm install
+
+# Debug build (runs on connected device / emulator)
+npx react-native run-android
+
+# Release APK (see "Building a release APK" below)
+cd android
+./gradlew assembleRelease
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+The release APK will be at:
+```
+android/app/build/outputs/apk/release/app-release.apk
 ```
 
-### iOS
+## Building a release APK
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+### 1. Generate a signing keystore (once only)
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
+```bash
+keytool -genkeypair -v \
+  -keystore android/app/release.keystore \
+  -alias run-key \
+  -keyalg RSA \
+  -keysize 2048 \
+  -validity 10000
 ```
 
-Then, and every time you update your native dependencies, run:
+### 2. Configure signing in `android/gradle.properties`
 
-```sh
-bundle exec pod install
+Add these lines (replace with your actual values):
+
+```
+MYAPP_RELEASE_STORE_FILE=release.keystore
+MYAPP_RELEASE_KEY_ALIAS=run-key
+MYAPP_RELEASE_STORE_PASSWORD=your_store_password
+MYAPP_RELEASE_KEY_PASSWORD=your_key_password
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+### 3. Reference the keystore in `android/app/build.gradle`
 
-```sh
-# Using npm
-npm run ios
+In the `android { ... }` block, add:
 
-# OR using Yarn
-yarn ios
+```groovy
+signingConfigs {
+    release {
+        storeFile file(MYAPP_RELEASE_STORE_FILE)
+        storePassword MYAPP_RELEASE_STORE_PASSWORD
+        keyAlias MYAPP_RELEASE_KEY_ALIAS
+        keyPassword MYAPP_RELEASE_KEY_PASSWORD
+    }
+}
+buildTypes {
+    release {
+        signingConfig signingConfigs.release
+        minifyEnabled true
+        proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+    }
+}
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+### 4. Build
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+```bash
+cd android
+./gradlew assembleRelease
+```
 
-## Step 3: Modify your app
+Output: `android/app/build/outputs/apk/release/app-release.apk`
 
-Now that you have successfully run the app, let's make changes!
+## Project structure
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+```
+src/
+  navigation/       # React Navigation stack
+  screens/          # PlanList, PlanEditor, Session, SessionSummary, Settings
+  components/       # IntervalStepRow, VibrationUnavailableAlert
+  stores/           # Zustand stores (plans, session, settings)
+  services/         # TimerEngine, VibrationService, StorageService, PresetService
+  models/           # TypeScript interfaces
+  constants/        # Validation limits, vibration durations
+  utils/            # Validation helpers
+docs/
+  screenshots/      # App preview images
+```
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+## Tech stack
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+| Concern | Library |
+|---|---|
+| Framework | React Native 0.86 (bare, Android only) |
+| Navigation | React Navigation 7 native stack |
+| State | Zustand 5 |
+| Storage | AsyncStorage |
+| Haptics | React Native `Vibration` API |
+| Screen awake | `@sayem314/react-native-keep-awake` |
 
-## Congratulations! :tada:
+## License
 
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+MIT

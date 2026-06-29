@@ -1,0 +1,13 @@
+export const PLAN_NAME_MAX    = 50;
+export const STEP_LABEL_MAX   = 30;
+export const STEP_COUNT_MIN   = 1;
+export const STEP_COUNT_MAX   = 20;
+export const STEP_REP_MIN     = 1;
+export const STEP_REP_MAX     = 99;
+export const CYCLE_REP_MIN    = 1;
+export const CYCLE_REP_MAX    = 99;
+export const DURATION_MIN_S   = 1;
+export const DURATION_MAX_S   = 5999; // 99m 59s
+export const COUNTDOWN_MIN_S  = 1;
+export const COUNTDOWN_MAX_S  = 10;
+export const DUPLICATE_NAME_MAX = 100;

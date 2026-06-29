@@ -33,6 +33,8 @@ local.properties
 .cxx/
 *.keystore
 !debug.keystore
+# Keep the release keystore out of version control — store it securely elsewhere
+release.keystore
 .kotlin/
 
 # node.js
